@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+/* Design tokens. The four skill colours are the only decoration in the app, and
+   they always mean a skill. Yellow is the stage the blocks stand on. */
+@theme {
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #24123f;
+  --color-ink-soft: #665a7c;
+  --color-line: #e7e2ee;
+  --color-tint: #f3f0f7;
+  --color-stage: #ffd84d;
+  --color-well: #f0c12f;
+  --color-alert: #a82a12;
+  --color-alert-tint: #ffe9e2;
+
+  --color-api: #ff6a48;
+  --color-ui: #ffffff;
+  --color-data: #4cc792;
+  --color-security: #cbb9ff;
+
+  /* Height of one effort point on the board. */
+  --point: 4.5rem;
+}
+
+@layer base {
+  body { @apply bg-white font-sans text-ink antialiased; }
+  button, label:has(input[type='radio']) { cursor: pointer; }
+  button:disabled { cursor: progress; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+}
+
+/* Blocks carry a view-transition-name, so a run moves each one from the tray to
+   the agent who got it. Browsers without support simply show the result. */
+::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+}
