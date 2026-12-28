@@ -1,3 +1,9 @@
+/* Tailwind without its reset, which would restyle the existing interface. The reset
+   comes in with the redesign, when these hand-written styles are replaced. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
 /* Colour is reserved for skills, like the coloured cards in a T-card planning
    rack: the same tint marks a skill on agents, in slots and in the queue. */
 :root {
