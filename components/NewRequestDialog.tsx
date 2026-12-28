@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { SKILLS, type OpsRequest, type Skill } from '../../../shared/types.ts';
-import { fieldErrors, newRequestSchema } from '../../../shared/validation.ts';
-import { ApiError, createRequest, messageOf } from '../api.ts';
-import { points, PRIORITY_LABELS, SKILL_COLOURS, SKILL_LABELS } from '../labels.ts';
+import { SKILLS, type OpsRequest, type Skill } from '../shared/types.ts';
+import { fieldErrors, newRequestSchema } from '../shared/validation.ts';
+import { ApiError, createRequest, messageOf } from '../lib/api.ts';
+import { points, PRIORITY_LABELS, SKILL_COLOURS, SKILL_LABELS } from '../lib/labels.ts';
 import { Button } from './Button.tsx';
 import { SegmentedControl } from './SegmentedControl.tsx';
 

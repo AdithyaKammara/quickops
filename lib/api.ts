@@ -1,5 +1,5 @@
-import type { AgentWithLoad, ApiErrorBody, OpsRequest, RunSummary } from '../../shared/types.ts';
-import type { NewRequest } from '../../shared/validation.ts';
+import type { AgentWithLoad, ApiErrorBody, OpsRequest, RunSummary } from '../shared/types.ts';
+import type { NewRequest } from '../shared/validation.ts';
 
 export class ApiError extends Error {
   readonly fields: Record<string, string>;

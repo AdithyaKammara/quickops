@@ -12,12 +12,12 @@
     {
       // On phones the table rows are restacked with CSS, and browsers then stop
       // treating it as a table. The explicit roles keep it one for screen readers.
-      "files": ["client/src/components/RequestQueue.tsx"],
+      "files": ["components/RequestQueue.tsx"],
       "rules": {
         "jsx-a11y/no-redundant-roles": "off",
         "jsx-a11y/no-interactive-element-to-noninteractive-role": "off"
       }
     }
   ],
-  "ignorePatterns": ["dist", "data"]
+  "ignorePatterns": [".next", "data", "next-env.d.ts"]
 }

@@ -38,7 +38,7 @@ To start again with the sample data, stop the app with `Ctrl+C`, then run `npm r
 | Command | What it does |
 | --- | --- |
 | `npm test` | Runs the automated tests |
-| `npm run dev` | Starts development mode with live reload at http://localhost:5173 |
+| `npm run dev` | Starts development mode with live reload |
 | `npm run typecheck` | Checks the types |
 | `npm run lint` | Checks the code for common mistakes |
 
@@ -93,7 +93,7 @@ curl -X POST localhost:3000/api/requests -H 'Content-Type: application/json' \
 curl -X POST localhost:3000/api/assignments/run
 ```
 
-Every error has the same shape. `fields` appears only when some of the values sent were invalid.
+Errors look like this. `fields` appears only when some of the values sent were invalid.
 
 ```json
 {
@@ -109,6 +109,7 @@ Every error has the same shape. `fields` appears only when some of the values se
 | --- | --- |
 | 400 | `validation_failed`, `malformed_json`, `bad_request` |
 | 404 | `not_found` |
+| 405 | Wrong method for a route, such as `DELETE`. This one has no body |
 | 413 | `body_too_large` |
 | 415 | `unsupported_media_type` |
 | 500 | `internal_error` |
@@ -117,14 +118,16 @@ Every error has the same shape. `fields` appears only when some of the values se
 
 ## Design Notes
 
-**Tools.** TypeScript, Express, SQLite, React, Vite and Tailwind CSS. SQLite keeps everything in one file, so there is no database server to set up.
+**Tools.** Next.js, TypeScript, SQLite and Tailwind CSS. SQLite keeps everything in one file, so there is no database server to set up.
 
 | Folder | What is inside |
 | --- | --- |
-| `client/` | The web page |
-| `server/` | The assignment rules (`assignment.ts`), database (`store.ts`) and API (`app.ts`) |
-| `shared/` | Types, validation and sorting used by both |
-| `tests/` | Tests for the rules, and for the API with a real database file |
+| `app/` | The page, and the API routes in `app/api/` |
+| `components/` | The parts of the page |
+| `lib/` | Labels, and the calls from the page to the API |
+| `server/` | The assignment rules (`assignment.ts`), the database (`store.ts`, `db.ts`) and error handling (`http.ts`) |
+| `shared/` | Types, validation and sorting used by both sides |
+| `tests/` | Tests for the rules, and for the API routes with a real database file |
 
 **Data model.** There are three tables: agents, their skills, and requests. Each request stores the agent it was given to. An agent's free points are worked out from those requests and never saved separately, so the two can't disagree.
 

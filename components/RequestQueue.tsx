@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import type { AgentWithLoad, OpsRequest } from '../../../shared/types.ts';
-import { explainReason, formatCreated, points, PRIORITY_LABELS, SKILL_COLOURS, SKILL_LABELS } from '../labels.ts';
+import type { AgentWithLoad, OpsRequest } from '../shared/types.ts';
+import { explainReason, formatCreated, points, PRIORITY_LABELS, SKILL_COLOURS, SKILL_LABELS } from '../lib/labels.ts';
 import { Button } from './Button.tsx';
 import { SegmentedControl } from './SegmentedControl.tsx';
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-`client/src/components/SegmentedControl.tsx` is adapted from
+`components/SegmentedControl.tsx` is adapted from
 [Segmented Control](https://21st.dev/@ddoemonn/components/segmented-control) by Özer (@ddoemonn),
 used under the MIT License:
 

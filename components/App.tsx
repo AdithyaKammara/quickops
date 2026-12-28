@@ -1,12 +1,14 @@
+'use client';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { OpsRequest, RunSummary } from '../../shared/types.ts';
-import { fetchQueue, messageOf, runAssignment, type Queue } from './api.ts';
-import { Board, BoardPlaceholder } from './components/Board.tsx';
-import { Button } from './components/Button.tsx';
-import { NewRequestDialog } from './components/NewRequestDialog.tsx';
-import { RequestQueue } from './components/RequestQueue.tsx';
-import { headlineFor } from './labels.ts';
+import type { OpsRequest, RunSummary } from '../shared/types.ts';
+import { fetchQueue, messageOf, runAssignment, type Queue } from '../lib/api.ts';
+import { Board, BoardPlaceholder } from './Board.tsx';
+import { Button } from './Button.tsx';
+import { NewRequestDialog } from './NewRequestDialog.tsx';
+import { RequestQueue } from './RequestQueue.tsx';
+import { headlineFor } from '../lib/labels.ts';
 
 /** Applies a state change as a view transition, so blocks travel to their new place. */
 function withMovement(update: () => void) {

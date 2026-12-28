@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import type { AgentWithLoad, OpsRequest } from '../../../shared/types.ts';
-import { explainReason, points, SKILL_COLOURS, SKILL_LABELS } from '../labels.ts';
+import type { AgentWithLoad, OpsRequest } from '../shared/types.ts';
+import { explainReason, points, SKILL_COLOURS, SKILL_LABELS } from '../lib/labels.ts';
 
 /** More than this and the tray would bury the queue, which lists everything anyway. */
 const TRAY_LIMIT = 6;

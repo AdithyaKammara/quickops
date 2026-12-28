@@ -1,4 +1,4 @@
-import type { OpsRequest, Priority, Skill, UnassignedReason } from '../../shared/types.ts';
+import type { OpsRequest, Priority, Skill, UnassignedReason } from '../shared/types.ts';
 
 export const PRIORITY_LABELS: Record<Priority, string> = { 1: 'High', 2: 'Medium', 3: 'Low' };
 

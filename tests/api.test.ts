@@ -1,40 +1,41 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../server/app.ts';
-import { openStore, type Store } from '../server/store.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as unknownRoute from '../app/api/[...path]/route.ts';
+import * as agentsRoute from '../app/api/agents/route.ts';
+import * as runRoute from '../app/api/assignments/run/route.ts';
+import * as requestsRoute from '../app/api/requests/route.ts';
+import { closeStore } from '../server/db.ts';
 
-const SEED = join(import.meta.dirname, '../seed.json');
 const valid = { title: 'Rotate API keys', priority: 1, skill: 'api', effortPoints: 1 };
 
 let dir: string;
-let store: Store;
-let api: ReturnType<typeof request>;
 
-function start() {
-  store = openStore(join(dir, 'test.db'), SEED);
-  api = request(createApp(store));
+/** Calls a real route handler and returns its status and JSON body. */
+async function call(handler: (request: Request) => Promise<Response>, init?: RequestInit) {
+  const response = await handler(new Request('http://localhost/api/test', init));
+  return { status: response.status, body: await response.json() };
 }
 
-function restart() {
-  store.close();
-  start();
-}
+const run = () => call(runRoute.POST, { method: 'POST' });
+const send = (body: string, type = 'application/json') =>
+  call(requestsRoute.POST, { method: 'POST', headers: { 'Content-Type': type }, body });
+const create = (body: object) => send(JSON.stringify(body));
 
 const snapshot = async () => ({
-  agents: (await api.get('/api/agents')).body.agents,
-  requests: (await api.get('/api/requests')).body.requests,
+  agents: (await call(agentsRoute.GET)).body.agents,
+  requests: (await call(requestsRoute.GET)).body.requests,
 });
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'quickops-'));
-  start();
+  vi.stubEnv('DATABASE_PATH', join(dir, 'test.db'));
 });
 
 afterEach(() => {
-  store.close();
+  closeStore();
+  vi.unstubAllEnvs();
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -52,7 +53,8 @@ describe('first run', () => {
 
 describe('POST /api/assignments/run', () => {
   it('produces the expected result for the seed data', async () => {
-    const res = await api.post('/api/assignments/run').expect(200);
+    const res = await run();
+    expect(res.status).toBe(200);
     // Worked out by hand from the brief. R109 is the tie: Dev and Mira both have 1 point left.
     expect(res.body).toEqual({
       assignedCount: 6,
@@ -77,19 +79,21 @@ describe('POST /api/assignments/run', () => {
   });
 
   it('changes nothing on a second run', async () => {
-    await api.post('/api/assignments/run');
+    await run();
     const before = await snapshot();
-    const second = await api.post('/api/assignments/run').expect(200);
+    const second = await run();
+    expect(second.status).toBe(200);
     expect(second.body).toMatchObject({ assignedCount: 0, assigned: [], unassignedIds: ['R105', 'R106', 'R108'] });
     expect(await snapshot()).toEqual(before);
   });
 
   it('assigns a request added later without touching earlier assignments', async () => {
-    await api.post('/api/assignments/run');
+    await run();
     const before = await snapshot();
-    const { body } = await api.post('/api/requests').send({ ...valid, skill: 'ui' }).expect(201);
-    const run = await api.post('/api/assignments/run');
-    expect(run.body.assigned).toEqual([{ requestId: body.request.id, agentId: 'A3' }]);
+    const { status, body } = await create({ ...valid, skill: 'ui' });
+    expect(status).toBe(201);
+    const second = await run();
+    expect(second.body.assigned).toEqual([{ requestId: body.request.id, agentId: 'A3' }]);
     const after = await snapshot();
     expect(after.requests.filter((r: { id: string }) => r.id !== body.request.id)).toEqual(before.requests);
   });
@@ -97,11 +101,11 @@ describe('POST /api/assignments/run', () => {
 
 describe('persistence', () => {
   it('keeps new requests, assignments and reasons after a restart, without reseeding', async () => {
-    await api.post('/api/requests').send(valid).expect(201);
-    await api.post('/api/assignments/run');
+    expect((await create(valid)).status).toBe(201);
+    await run();
     const before = await snapshot();
     expect(before.requests).toHaveLength(10);
-    restart();
+    closeStore();
     expect(await snapshot()).toEqual(before);
   });
 });
@@ -109,8 +113,10 @@ describe('persistence', () => {
 describe('POST /api/requests', () => {
   it('creates an unassigned request with a server-generated ID and timestamp', async () => {
     const started = Date.now();
-    const first = await api.post('/api/requests').send({ ...valid, title: '  Rotate API keys  ' }).expect(201);
-    const second = await api.post('/api/requests').send(valid).expect(201);
+    const first = await create({ ...valid, title: '  Rotate API keys  ' });
+    expect(first.status).toBe(201);
+    const second = await create(valid);
+    expect(second.status).toBe(201);
     expect(first.body.request).toMatchObject({
       ...valid,
       id: 'R110',
@@ -125,7 +131,7 @@ describe('POST /api/requests', () => {
     ['3 characters', 'abc'],
     ['120 characters', 'x'.repeat(120)],
   ])('accepts a title of %s', async (_label, title) => {
-    await api.post('/api/requests').send({ ...valid, title }).expect(201);
+    expect((await create({ ...valid, title })).status).toBe(201);
   });
 
   it.each([
@@ -142,14 +148,16 @@ describe('POST /api/requests', () => {
     ['id', 'set by the client', { id: 'R1' }],
     ['assignedAgentId', 'set by the client', { assignedAgentId: 'A1' }],
   ])('rejects %s when it is %s', async (field, _label, change) => {
-    const res = await api.post('/api/requests').send({ ...valid, ...change }).expect(400);
+    const res = await create({ ...valid, ...change });
+    expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('validation_failed');
     expect(Object.keys(res.body.error.fields)).toEqual([field]);
     expect((await snapshot()).requests).toHaveLength(9);
   });
 
   it('reports every invalid field at once', async () => {
-    const res = await api.post('/api/requests').send({}).expect(400);
+    const res = await create({});
+    expect(res.status).toBe(400);
     expect(Object.keys(res.body.error.fields).sort()).toEqual(['effortPoints', 'priority', 'skill', 'title']);
   });
 
@@ -159,13 +167,14 @@ describe('POST /api/requests', () => {
     ['plain text', 'text/plain', 'hello', 415, 'unsupported_media_type'],
     ['an oversized body', 'application/json', JSON.stringify({ title: 'x'.repeat(20_000) }), 413, 'body_too_large'],
   ])('returns a JSON error for %s', async (_label, type, body, status, code) => {
-    const res = await api.post('/api/requests').set('Content-Type', type).send(body);
+    const res = await send(body, type);
     expect(res.status).toBe(status);
     expect(res.body.error.code).toBe(code);
   });
 });
 
 it('returns a JSON 404 for unknown API routes', async () => {
-  const res = await api.get('/api/nope').expect(404);
+  const res = await call(unknownRoute.GET);
+  expect(res.status).toBe(404);
   expect(res.body.error.code).toBe('not_found');
 });
