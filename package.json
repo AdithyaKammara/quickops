@@ -17,8 +17,7 @@
     "reset": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@fontsource/barlow": "^6.0.1",
-    "@fontsource/barlow-semi-condensed": "^6.0.1",
+    "@fontsource/instrument-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.4.0",
     "better-sqlite3": "^13.2.0",
