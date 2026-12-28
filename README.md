@@ -2,6 +2,10 @@
 
 QuickOps helps a small operations team decide who does what. You add requests, press **Run assignment**, and each request goes to an agent who has the right skill and enough free time. If nobody can take a request, QuickOps tells you why.
 
+**Live demo: https://quickops.onrender.com**
+
+The demo runs on a free server, so the first visit can take up to a minute to load. Its data resets from time to time.
+
 ![QuickOps after running the assignment](docs/board.png)
 
 **How to read the board**
@@ -146,7 +150,7 @@ Errors look like this. `fields` appears only when some of the values sent were i
 
 ## Status
 
-Everything in the brief is complete, apart from the optional live deployment. The assignment rules and the API have automated tests. The web page was checked in a real browser on phone, tablet and desktop sizes, but has no automated tests of its own.
+Everything in the brief is complete, including the optional live deployment. The assignment rules and the API have automated tests. The web page was checked in a real browser on phone, tablet and desktop sizes, but has no automated tests of its own.
 
 The filter and form buttons are adapted from an open source component. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
