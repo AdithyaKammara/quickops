@@ -150,4 +150,4 @@ Everything in the brief is complete, apart from the optional live deployment. Th
 
 The filter and form buttons are adapted from an open source component. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Time spent: TODO
+Time spent: 180
