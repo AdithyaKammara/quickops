@@ -26,6 +26,9 @@ export function RequestQueue({ agents, requests }: Props) {
   const [priority, setPriority] = useState('all');
   const [assignment, setAssignment] = useState('all');
 
+  // The headline already says so, and there is nothing here to filter.
+  if (requests.length === 0) return null;
+
   const visible = requests.filter(
     (request) =>
       (priority === 'all' || String(request.priority) === priority) &&
@@ -54,20 +57,16 @@ export function RequestQueue({ agents, requests }: Props) {
 
       {visible.length === 0 ? (
         <div className="border-t border-line py-16 text-center">
-          <p className="mb-3 text-lg">
-            {requests.length === 0 ? 'Add the first request to get started.' : 'No requests match both filters.'}
-          </p>
-          {requests.length > 0 && (
-            <Button
-              variant="solid"
-              onClick={() => {
-                setPriority('all');
-                setAssignment('all');
-              }}
-            >
-              Clear filters
-            </Button>
-          )}
+          <p className="mb-3 text-lg">No requests match both filters.</p>
+          <Button
+            variant="solid"
+            onClick={() => {
+              setPriority('all');
+              setAssignment('all');
+            }}
+          >
+            Clear filters
+          </Button>
         </div>
       ) : (
         // Explicit roles keep table semantics when narrow screens lay rows out as blocks.

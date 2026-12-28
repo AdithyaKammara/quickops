@@ -100,14 +100,14 @@ function Caption({ children }: { children: React.ReactNode }) {
   return <p className="min-h-14 pt-2.5 text-sm leading-snug sm:text-[0.9375rem]">{children}</p>;
 }
 
-/** Holds the board's place while the queue loads, so nothing jumps when it arrives. */
-export function BoardPlaceholder() {
+/** An empty board: pulses while the queue loads, and stands still if loading failed. */
+export function BoardPlaceholder({ loading }: { loading: boolean }) {
   return (
     <div aria-hidden="true" className="bg-stage">
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-8 sm:px-8">
         <div className="grid grid-cols-3 items-end gap-3 pb-14 lg:w-[calc(50%-1.75rem)]">
           {[4, 5, 3].map((capacity) => (
-            <div key={capacity} className="rounded-xl bg-well motion-safe:animate-pulse" style={heightOf(capacity)} />
+            <div key={capacity} className={`rounded-xl bg-well ${loading ? 'motion-safe:animate-pulse' : ''}`} style={heightOf(capacity)} />
           ))}
         </div>
       </div>

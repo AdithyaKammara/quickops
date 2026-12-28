@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": "off",
+    // role="status" and the custom radio buttons are deliberate.
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "overrides": [
+    {
+      // On phones the table rows are restacked with CSS, and browsers then stop
+      // treating it as a table. The explicit roles keep it one for screen readers.
+      "files": ["client/src/components/RequestQueue.tsx"],
+      "rules": {
+        "jsx-a11y/no-redundant-roles": "off",
+        "jsx-a11y/no-interactive-element-to-noninteractive-role": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["dist", "data"]
+}

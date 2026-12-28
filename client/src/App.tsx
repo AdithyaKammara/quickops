@@ -45,6 +45,8 @@ export function App() {
     }
   }, []);
 
+  // The first load. Its only synchronous state change is clearing an error that isn't set yet.
+  // oxlint-disable-next-line react/set-state-in-effect
   useEffect(() => void load(), [load]);
 
   /** The header buttons work from anywhere on the page, so bring their result into view. */
@@ -77,6 +79,10 @@ export function App() {
   }
 
   const waiting = queue?.requests.filter((r) => !r.assignedAgentId && !r.unassignedReason).length ?? 0;
+  const hint =
+    queue?.requests.length === 0
+      ? 'Add the first one and it will show up on the board.'
+      : waiting > 0 && `Run assignment to find ${waiting === 1 ? 'it' : 'them'} an agent.`;
   const headline = queue ? headlineFor(queue.requests) : [loadError ? 'The queue didn’t load.' : 'Loading requests…'];
 
   return (
@@ -110,17 +116,25 @@ export function App() {
             ))}
           </h1>
           <p role="status" className="mt-4 min-h-6 text-lg">
-            {status ?? (waiting > 0 && `Run assignment to find ${waiting === 1 ? 'it' : 'them'} an agent.`)}
+            {status ?? hint}
           </p>
           {runError && (
             <Alert title="The assignment didn’t run." detail={runError}>
               <Button onClick={() => setRunError(null)}>Dismiss</Button>
             </Alert>
           )}
-          {loadError && (
-            <Alert title={queue ? 'This page may be out of date.' : ''} detail={loadError}>
+          {loadError && queue && (
+            <Alert title="This page may be out of date." detail={loadError}>
               <Button onClick={load}>Reload</Button>
             </Alert>
+          )}
+          {loadError && !queue && (
+            <div role="alert" className="-mt-6">
+              <p className="mb-5 text-lg">{loadError}</p>
+              <Button variant="solid" onClick={load}>
+                Try again
+              </Button>
+            </div>
           )}
         </div>
 
@@ -130,7 +144,7 @@ export function App() {
             <RequestQueue agents={queue.agents} requests={queue.requests} />
           </>
         ) : (
-          !loadError && <BoardPlaceholder />
+          <BoardPlaceholder loading={!loadError} />
         )}
       </main>
 
