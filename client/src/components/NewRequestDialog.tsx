@@ -4,11 +4,14 @@ import { fieldErrors, newRequestSchema } from '../../../shared/validation.ts';
 import { ApiError, createRequest, messageOf } from '../api.ts';
 import { points, PRIORITY_LABELS, SKILL_COLOURS, SKILL_LABELS } from '../labels.ts';
 import { Button } from './Button.tsx';
+import { SegmentedControl } from './SegmentedControl.tsx';
 
 interface Props {
   onClose: () => void;
   onCreated: (request: OpsRequest) => void;
 }
+
+const PRIORITIES = ([1, 2, 3] as const).map((p) => ({ value: String(p), label: PRIORITY_LABELS[p] }));
 
 const EMPTY = { title: '', priority: '', skill: '', effortPoints: '' };
 type FieldName = keyof typeof EMPTY;
@@ -66,24 +69,18 @@ export function NewRequestDialog({ onClose, onCreated }: Props) {
     }
   }
 
-  const field = (name: FieldName) => ({
-    id: `new-${name}`,
-    value: values[name],
-    'aria-invalid': Boolean(errors[name]),
-    'aria-describedby': errors[name] ? `new-${name}-error` : undefined,
-    className:
-      'min-h-12 w-full rounded-lg border border-ink-soft bg-white px-3 placeholder:text-ink-soft aria-invalid:border-2 aria-invalid:border-alert',
-  });
-
-  const select = (name: FieldName, options: { value: string | number; label: string }[]) => (
-    <select {...field(name)} onChange={(event) => change(name, event.target.value)}>
-      <option value="">Choose</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+  const choice = (name: FieldName, label: string, options: { value: string; label: string }[]) => (
+    <Field name={name} label={label} error={errors[name]}>
+      <SegmentedControl
+        options={options}
+        value={values[name]}
+        onChange={(value) => change(name, value)}
+        labelledBy={`new-${name}-label`}
+        describedBy={errors[name] && `new-${name}-error`}
+        invalid={Boolean(errors[name])}
+        focusId={`new-${name}`}
+      />
+    </Field>
   );
 
   return (
@@ -106,24 +103,21 @@ export function NewRequestDialog({ onClose, onCreated }: Props) {
 
           <Field name="title" label="What needs doing?" error={errors.title}>
             <input
-              {...field('title')}
+              id="new-title"
               type="text"
               autoComplete="off"
               placeholder="Export job times out"
+              value={values.title}
               onChange={(event) => change('title', event.target.value)}
+              aria-labelledby="new-title-label"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title && 'new-title-error'}
+              className="min-h-12 w-full rounded-lg border border-ink-soft bg-white px-3 placeholder:text-ink-soft aria-invalid:border-2 aria-invalid:border-alert"
             />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field name="priority" label="Priority" error={errors.priority}>
-              {select('priority', ([1, 2, 3] as const).map((p) => ({ value: p, label: PRIORITY_LABELS[p] })))}
-            </Field>
-            <Field name="skill" label="Skill" error={errors.skill}>
-              {select('skill', SKILLS.map((s) => ({ value: s, label: SKILL_LABELS[s] })))}
-            </Field>
-            <Field name="effortPoints" label="Effort" error={errors.effortPoints}>
-              {select('effortPoints', [1, 2, 3, 4, 5].map((n) => ({ value: n, label: points(n) })))}
-            </Field>
-          </div>
+          {choice('priority', 'Priority', PRIORITIES)}
+          {choice('skill', 'Skill', SKILLS.map((s) => ({ value: s, label: SKILL_LABELS[s] })))}
+          {choice('effortPoints', 'Effort in points', ['1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n })))}
 
           <div className="mt-2 flex gap-2">
             <Button type="submit" variant="solid" disabled={saving}>
@@ -157,9 +151,9 @@ function Preview({ skill, effort, title }: { skill: Skill | ''; effort: number; 
 function Field(props: { name: FieldName; label: string; error: string | undefined; children: ReactNode }) {
   return (
     <div className="grid min-w-0 content-start gap-1.5">
-      <label htmlFor={`new-${props.name}`} className="font-medium">
+      <p id={`new-${props.name}-label`} className="font-medium">
         {props.label}
-      </label>
+      </p>
       {props.children}
       {props.error && (
         <p className="text-[0.9375rem] text-alert" id={`new-${props.name}-error`}>

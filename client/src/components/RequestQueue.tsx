@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { AgentWithLoad, OpsRequest } from '../../../shared/types.ts';
 import { explainReason, formatCreated, points, PRIORITY_LABELS, SKILL_COLOURS, SKILL_LABELS } from '../labels.ts';
 import { Button } from './Button.tsx';
+import { SegmentedControl } from './SegmentedControl.tsx';
 
 const PRIORITY_OPTIONS = [
-  { value: 'all', label: 'Any priority' },
+  { value: 'all', label: 'All' },
   { value: '1', label: 'High' },
   { value: '2', label: 'Medium' },
   { value: '3', label: 'Low' },
 ];
 
 const ASSIGNMENT_OPTIONS = [
-  { value: 'all', label: 'Everything' },
+  { value: 'all', label: 'All' },
   { value: 'assigned', label: 'Assigned' },
   { value: 'unassigned', label: 'Unassigned' },
 ];
@@ -45,9 +46,9 @@ export function RequestQueue({ agents, requests }: Props) {
               : `Showing ${visible.length} of ${requests.length}`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Filter legend="Priority" options={PRIORITY_OPTIONS} value={priority} onChange={setPriority} />
-          <Filter legend="Assignment" options={ASSIGNMENT_OPTIONS} value={assignment} onChange={setAssignment} />
+        <div className="flex flex-wrap gap-x-5 gap-y-4 max-sm:w-full sm:*:first:w-76 sm:*:last:w-80">
+          <Filter label="Priority" options={PRIORITY_OPTIONS} value={priority} onChange={setPriority} />
+          <Filter label="Assignment" options={ASSIGNMENT_OPTIONS} value={assignment} onChange={setAssignment} />
         </div>
       </div>
 
@@ -139,33 +140,20 @@ function Outcome({ request, agentName }: { request: OpsRequest; agentName: strin
 }
 
 interface FilterProps {
-  legend: string;
+  label: string;
   options: { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
 }
 
-function Filter({ legend, options, value, onChange }: FilterProps) {
+function Filter({ label, options, value, onChange }: FilterProps) {
+  const id = useId();
   return (
-    <fieldset className="min-w-0">
-      <legend className="sr-only">{legend}</legend>
-      <div className="flex rounded-full bg-tint p-1 max-sm:text-[0.9375rem]">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className="relative grid min-h-9 place-items-center rounded-full px-2.5 whitespace-nowrap max-[22rem]:px-1.5 transition-colors has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink motion-reduce:transition-none sm:px-3.5"
-          >
-            <input
-              type="radio"
-              name={`filter-${legend}`}
-              className="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none"
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className="max-sm:w-full">
+      <p id={id} className="mb-1.5 font-medium">
+        {label}
+      </p>
+      <SegmentedControl labelledBy={id} options={options} value={value} onChange={onChange} />
+    </div>
   );
 }
